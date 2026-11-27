@@ -613,12 +613,16 @@ var e,t,r="function"==typeof Symbol?Symbol:{},a=r.iterator||"@@iterator",n=r.toS
   const CLIP = MODE === 'clip' && !!(root.OfflineAudioContext || root.webkitOfflineAudioContext) && !!root.Audio && !!root.URL && !!root.Blob
   const BAKE = 4 // takes are made louder by 4, and the player turns them down by the same: the page's volume is kept
   const clips = {}; let baking = false
+  // superworks (sound volume; George, 27 Nov, 22:54: "let's go w 2"): every sound and the pen about 6 dB louder than
+  // before (x2), one multiplier over the page's own volume. Clips are made at the full level so Safari's player reaches it.
+  const BOOST = 1.9953; let boost = BOOST, bk = BAKE
+  const lvl = () => LatchSounds.volume * boost
   function bake() {
-    if (!CLIP || baking) return; baking = true
+    if (!CLIP || baking) return; baking = true; bk = Math.max(BAKE, lvl())
     const O = root.OfflineAudioContext || root.webkitOfflineAudioContext
     LatchSounds.names.forEach((type) => { clips[type] = []; for (let k = 0; k < 4; k++) {
       let A; try { A = new O(1, Math.ceil(44100 * 0.6), 44100) } catch (e) { return }
-      const v = LatchSounds.volume; LatchSounds.volume = BAKE; try { latch(type, A) } finally { LatchSounds.volume = v }
+      const v = LatchSounds.volume; LatchSounds.volume = bk; boost = 1; try { latch(type, A) } finally { LatchSounds.volume = v; boost = BOOST }
       const done = (b) => { if (!b) return; const a = new root.Audio(wavUrl(b)); a.preload = 'auto'; clips[type].push(a) } // round 8: one player per take, made once
       const r = A.startRendering(); if (r && r.then) r.then(done, () => null); else A.oncomplete = (ev) => done(ev.renderedBuffer)
     } })
@@ -627,7 +631,7 @@ var e,t,r="function"==typeof Symbol?Symbol:{},a=r.iterator||"@@iterator",n=r.toS
     const c = clips[type]; if (!c || !c.length) return false
     // round 8 (George, 19:18: a hard scroll sounds wrong): a tick per row passed could start dozens of new players a second;
     // now each take has its own player, restarted from the top, so a fast scroll reuses a few players
-    try { const a = c[Math.floor(Math.random() * c.length)]; try { a.currentTime = 0 } catch (x) {} a.volume = Math.max(0, Math.min(1, LatchSounds.volume / BAKE)); const q = a.play(); if (q && q.catch) q.catch(() => null); return true } catch (e) { return false }
+    try { const a = c[Math.floor(Math.random() * c.length)]; try { a.currentTime = 0 } catch (x) {} a.volume = Math.max(0, Math.min(1, lvl() / bk)); const q = a.play(); if (q && q.catch) q.catch(() => null); return true } catch (e) { return false }
   }
   const STREAM = MODE === 'stream'
   const OFF = root.OfflineAudioContext || root.webkitOfflineAudioContext
@@ -708,7 +712,7 @@ var e,t,r="function"==typeof Symbol?Symbol:{},a=r.iterator||"@@iterator",n=r.toS
   function latch(type, A) {
     const t = A.currentTime
     const out = A.createGain()
-    out.gain.value = LatchSounds.volume // superworks: master level only, recipes untouched
+    out.gain.value = lvl() // superworks: master level only, recipes untouched; x2 since 27 Nov
     out.connect(sinkOf(A)) // superworks (sound rounds 3-4): routing only
     const r = (x, p) => x * (1 + (Math.random() * 2 - 1) * p) // natural variation, ±p
     const noise = (dur, freq, q, vol, at = 0, kind = 'bandpass') => {
@@ -824,7 +828,7 @@ var e,t,r="function"==typeof Symbol?Symbol:{},a=r.iterator||"@@iterator",n=r.toS
     const buf = A.createBuffer(1, P.f.length, P.sr); buf.getChannelData(0).set(P.f)
     const src = A.createBufferSource(); src.buffer = buf; src.loop = true
     const g = A.createGain(); g.gain.value = 0
-    const lv = .0025 * LatchSounds.volume, c = new Float32Array(env.length); for (let i = 0; i < env.length; i++) c[i] = lv * env[i]
+    const lv = .005 * lvl(), /* George, 27 Nov 23:32: the pen +6 dB (was .0025), nearer the clicks */ c = new Float32Array(env.length); for (let i = 0; i < env.length; i++) c[i] = lv * env[i]
     g.gain.setValueCurveAtTime(c, at, dur)
     src.connect(g); g.connect(A.destination)
     src.start(at, Math.random() * Math.max(0, buf.duration - dur)); src.stop(at + dur + .05)
