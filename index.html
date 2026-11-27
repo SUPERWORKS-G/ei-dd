@@ -3147,7 +3147,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#ffffff;-webkit-font-s
 /* round 52, c: the colours are the page's own sets (Fill, Light), used for the first screen only */
 .pv:is([data-mo="1"],[data-mo="2"]) .pvs{margin:0 calc(-1 * var(--m));padding:0 var(--m);}
 .pv:is([data-mo="1"],[data-mo="2"]) :is(.pv1,.pvn),.pv:is([data-mo="1"],[data-mo="2"]):not([data-dn="1"]) :is(.hd,.exb){--bg:#efedea;--ink:#000000;--grey:#666461;--rule:#d7d4cf;--sel:rgba(0,0,0,.05);}
-.cv[data-blocks="1"]:not([data-theme="dark"]) .pv:is([data-mo="1"],[data-mo="2"]) :is(.pv1,.pvn),.cv[data-blocks="1"]:not([data-theme="dark"]) .pv:is([data-mo="1"],[data-mo="2"]):not([data-dn="1"]) :is(.hd,.exb){--bg:#ffffff;--ink:#000000;--grey:#717171;--rule:#dddbd5;--sel:rgba(0,0,0,.05);}
+.cv[data-blocks="1"]:not([data-theme="dark"]) .pv:is([data-mo="1"],[data-mo="2"]) :is(.pv1,.pvn),.cv[data-blocks="1"]:not([data-theme="dark"]) .pv:is([data-mo="1"],[data-mo="2"]):not([data-dn="1"]) :is(.hd,.exb){--bg:#ffffff;--ink:#000000;--grey:#8c8c8c;--rule:#dddbd5;--sel:rgba(0,0,0,.05);}
 .pv:is([data-mo="1"],[data-mo="2"]) :is(.pv1,.pvn){position:relative;isolation:isolate;color:var(--ink);}
 .pv:is([data-mo="1"],[data-mo="2"]) :is(.pv1,.pvn)::before{content:'';position:absolute;z-index:-1;top:0;bottom:0;left:calc(-1 * var(--m));right:calc(-1 * var(--m));background:var(--bg);}
 .pv:is([data-mo="1"],[data-mo="2"]):not([data-dn="1"]) :is(.hd,.exb){margin:0 calc(-1 * var(--m));padding:0 var(--m);background:var(--bg);color:var(--ink);}
@@ -4811,7 +4811,7 @@ class Component extends DCLogic {
 .cv .say>.sig+p.d{margin-top:calc(var(--k1) * -1);}
 .cv .say>p.d:has(+p.note){margin-bottom:calc(var(--k2) * -1);} /* round 48c: on every screen */
 :is(.hwp[data-st="1"]>.hd,.hwp[data-st="1"]>.hwft,.hwp .hwi){--bg:#efedea;--ink:#000000;--grey:#666461;--rule:#d7d4cf;--sel:rgba(0,0,0,.05);}
-.cv[data-blocks="1"]:not([data-theme="dark"]) :is(.hwp[data-st="1"]>.hd,.hwp[data-st="1"]>.hwft,.hwp .hwi){--bg:#ffffff;--grey:#717171;--rule:#dddbd5;}
+.cv[data-blocks="1"]:not([data-theme="dark"]) :is(.hwp[data-st="1"]>.hd,.hwp[data-st="1"]>.hwft,.hwp .hwi){--bg:#ffffff;--grey:#8c8c8c;--rule:#dddbd5;} /* round 49e: grey on white is always #8c8c8c */
 .hwp .hwm{color:var(--stp);}
 .hwp .hw1l{white-space:nowrap;}
 /* b: the method pages */
